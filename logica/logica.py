@@ -3,13 +3,26 @@ from datetime import datetime, timedelta
 import math
 
 class ModalidadCobro(ABC):
+    @property
+    @abstractmethod
+    def nombre(self) -> str:
+        pass
+
     @abstractmethod
     def calcular_importe(self, fecha_ingreso: datetime, fecha_salida: datetime) -> int:
+        pass
+
+    @abstractmethod
+    def genera_pago_al_salir(self) -> bool:
         pass
 
 class CobroPorMinuto(ModalidadCobro):
     def __init__(self, tarifa_minuto: int):
         self.tarifa_minuto = tarifa_minuto
+
+    @property
+    def nombre(self) -> str:
+        return "por_minuto"
 
     @property
     def tarifa_minuto(self) -> int:
@@ -23,14 +36,21 @@ class CobroPorMinuto(ModalidadCobro):
 
     def calcular_importe(self, fecha_ingreso: datetime, fecha_salida: datetime) -> int:
         if fecha_salida < fecha_ingreso:
-            raise ValueError("La fecha de salida no puede ser anterior al ingreso.")
+            raise ValueError("La fecha de salida no puede ser anterior a la fecha de ingreso.")
         segundos = (fecha_salida - fecha_ingreso).total_seconds()
         minutos = max(1, math.ceil(segundos / 60))
         return minutos * self.__tarifa_minuto
 
+    def genera_pago_al_salir(self) -> bool:
+        return True
+
 class CobroDiario(ModalidadCobro):
     def __init__(self, tarifa_diaria: int):
         self.tarifa_diaria = tarifa_diaria
+
+    @property
+    def nombre(self) -> str:
+        return "diaria"
 
     @property
     def tarifa_diaria(self) -> int:
@@ -44,14 +64,21 @@ class CobroDiario(ModalidadCobro):
 
     def calcular_importe(self, fecha_ingreso: datetime, fecha_salida: datetime) -> int:
         if fecha_salida < fecha_ingreso:
-            raise ValueError("La fecha de salida no puede ser anterior al ingreso.")
+            raise ValueError("La fecha de salida no puede ser anterior a la fecha de ingreso.")
         segundos = (fecha_salida - fecha_ingreso).total_seconds()
         dias = max(1, math.ceil(segundos / 86400))  # 86400 segundos = 24 horas
         return dias * self.__tarifa_diaria
 
+    def genera_pago_al_salir(self) -> bool:
+        return True
+
 class CobroMensual(ModalidadCobro):
     def __init__(self, tarifa_mensual: int):
         self.tarifa_mensual = tarifa_mensual
+
+    @property
+    def nombre(self) -> str:
+        return "mensual"
 
     @property
     def tarifa_mensual(self) -> int:
@@ -65,10 +92,11 @@ class CobroMensual(ModalidadCobro):
 
     def calcular_importe(self, fecha_ingreso: datetime, fecha_salida: datetime) -> int:
         if fecha_salida < fecha_ingreso:
-            raise ValueError("La fecha de salida no puede ser anterior al ingreso.")
+            raise ValueError("La fecha de salida no puede ser anterior a la fecha de ingreso.")
         return 0
 
-# --- CREACIÓN CLASE VEHICULO ---
+    def genera_pago_al_salir(self) -> bool:
+        return False
 
 class Vehiculo:
     def __init__(self, patente: str, nombre_responsable: str, contacto_responsable: str):
@@ -76,7 +104,6 @@ class Vehiculo:
         self.nombre_responsable = nombre_responsable
         self.contacto_responsable = contacto_responsable
 
-    # --- ATRIBUTO PATENTE ---
     @property
     def patente(self) -> str:
         return self.__patente
@@ -87,7 +114,6 @@ class Vehiculo:
             raise ValueError("La patente no puede estar vacía.")
         self.__patente = valor.strip().upper()
 
-    # --- ATRIBUTO NOMBRE RESPONSABLE ---
     @property
     def nombre_responsable(self) -> str:
         return self.__nombre_responsable
@@ -98,7 +124,6 @@ class Vehiculo:
             raise ValueError("El nombre del responsable no puede estar vacío.")
         self.__nombre_responsable = valor.strip()
 
-    # --- ATRIBUTO CONTACTO RESPONSABLE ---
     @property
     def contacto_responsable(self) -> str:
         return self.__contacto_responsable
@@ -109,12 +134,10 @@ class Vehiculo:
             raise ValueError("El contacto del responsable no puede estar vacío.")
         self.__contacto_responsable = valor.strip()
 
- # --- CREACIÓN CLASE Suscripcion  ---
-
 class Suscripcion:
     def __init__(self, patente: str, fecha_inicio: datetime, tarifa_pago: int):
-        self.patente = patente            
-        self.tarifa_pago = tarifa_pago    
+        self.patente = patente
+        self.tarifa_pago = tarifa_pago
         self.__fecha_inicio = fecha_inicio
         self.__fecha_fin = fecha_inicio + timedelta(days=30)
 
@@ -147,14 +170,11 @@ class Suscripcion:
         self.__tarifa_pago = valor
 
     def esta_vigente(self, fecha_referencia: datetime) -> bool:
-        return self.__fecha_inicio <= fecha_referencia < self.__fecha_fin
-
-
-# --- CREACIÓN CLASE Estadia ---
+        return self.__fecha_inicio <= fecha_referencia < self.__fecha_fin # Incluye instante de inicio y excluye instante de término
 
 class Estadia:
     def __init__(self, patente: str, modalidad: ModalidadCobro, fecha_ingreso: datetime):
-        self.patente = patente            
+        self.patente = patente
         self.__modalidad = modalidad
         self.__fecha_ingreso = fecha_ingreso
         self.__fecha_salida = None
@@ -180,44 +200,247 @@ class Estadia:
         return self.__fecha_ingreso
 
     @property
-    def fecha_salida(self) -> datetime:
+    def fecha_salida(self) -> datetime | None:
         return self.__fecha_salida
 
     @property
-    def monto_pagado(self) -> int:
+    def monto_pagado(self) -> int | None:
         return self.__monto_pagado
 
     @property
     def activa(self) -> bool:
         return self.__activa
 
+    @property
+    def duracion(self) -> timedelta | None:
+        if self.__fecha_salida is None:
+            return None
+        return self.__fecha_salida - self.__fecha_ingreso
+
     def finalizar_estadia(self, fecha_salida: datetime) -> int:
         if not self.__activa:
             raise ValueError("Esta estadía ya fue finalizada.")
-        
+
         monto = self.__modalidad.calcular_importe(self.__fecha_ingreso, fecha_salida)
-        
+
         self.__fecha_salida = fecha_salida
         self.__monto_pagado = monto
         self.__activa = False
         return monto
 
-# --- CREACIÓN FUNCIÓN validar_ingreso_permitido  ---
+class Pago:
+    MODALIDADES_VALIDAS = ("por_minuto", "diaria", "mensual")
 
-def validar_ingreso_permitido(patente, estadias_activas: list[Estadia]):
+    def __init__(self, patente: str, monto: int, modalidad: str, fecha_registro: datetime, concepto: str):
+        self.patente = patente
+        self.monto = monto
+        self.modalidad = modalidad
+        self.__fecha_registro = fecha_registro
+        self.concepto = concepto
+
+    @property
+    def patente(self) -> str:
+        return self.__patente
+
+    @patente.setter
+    def patente(self, valor: str):
+        if not valor or not valor.strip():
+            raise ValueError("La patente del pago no puede estar vacía.")
+        self.__patente = valor.strip().upper()
+
+    @property
+    def monto(self) -> int:
+        return self.__monto
+
+    @monto.setter
+    def monto(self, valor: int):
+        if valor <= 0:
+            raise ValueError("El monto del pago debe ser positivo.")
+        self.__monto = valor
+
+    @property
+    def modalidad(self) -> str:
+        return self.__modalidad
+
+    @modalidad.setter
+    def modalidad(self, valor: str):
+        if valor not in self.MODALIDADES_VALIDAS:
+            raise ValueError(f"Modalidad de pago inválida: {valor}.")
+        self.__modalidad = valor
+
+    @property
+    def fecha_registro(self) -> datetime:
+        return self.__fecha_registro
+
+    @property
+    def concepto(self) -> str:
+        return self.__concepto
+
+    @concepto.setter
+    def concepto(self, valor: str):
+        if not valor or not valor.strip():
+            raise ValueError("El concepto del pago no puede estar vacío.")
+        self.__concepto = valor.strip()
+
+class GestorEstacionamiento:
+    def __init__(self, tarifa_minuto: int = 30, tarifa_diaria: int = 12000, tarifa_mensual: int = 85000):
+        self.tarifa_minuto = tarifa_minuto
+        self.tarifa_diaria = tarifa_diaria
+        self.tarifa_mensual = tarifa_mensual
+        self.__vehiculos: dict[str, Vehiculo] = {}
+        self.__suscripciones: list[Suscripcion] = []
+        self.__estadias: list[Estadia] = []
+        self.__pagos: list[Pago] = []
+
+    @property
+    def tarifa_minuto(self) -> int:
+        return self.__tarifa_minuto
+
+    @tarifa_minuto.setter
+    def tarifa_minuto(self, valor: int):
+        if valor <= 0:
+            raise ValueError("La tarifa por minuto debe ser positiva.")
+        self.__tarifa_minuto = valor
+
+    @property
+    def tarifa_diaria(self) -> int:
+        return self.__tarifa_diaria
+
+    @tarifa_diaria.setter
+    def tarifa_diaria(self, valor: int):
+        if valor <= 0:
+            raise ValueError("La tarifa diaria debe ser positiva.")
+        self.__tarifa_diaria = valor
+
+    @property
+    def tarifa_mensual(self) -> int:
+        return self.__tarifa_mensual
+
+    @tarifa_mensual.setter
+    def tarifa_mensual(self, valor: int):
+        if valor <= 0:
+            raise ValueError("La tarifa mensual debe ser positiva.")
+        self.__tarifa_mensual = valor
+
+    def registrar_vehiculo(self, patente: str, nombre_responsable: str, contacto_responsable: str) -> Vehiculo:
+        vehiculo = Vehiculo(patente, nombre_responsable, contacto_responsable)
+        if vehiculo.patente in self.__vehiculos:
+            raise ValueError(f"Ya existe un vehículo registrado con la patente {vehiculo.patente}.")
+        self.__vehiculos[vehiculo.patente] = vehiculo
+        return vehiculo
+
+    def contratar_suscripcion(self, patente: str, fecha_inicio: datetime | None = None) -> tuple[Suscripcion, Pago]:
+        if not patente or not patente.strip():
+            raise ValueError("Debe ingresar una patente válida.")
+        patente_limpia = patente.strip().upper()
+
+        if patente_limpia not in self.__vehiculos:
+            raise ValueError(f"No existe un vehículo registrado con la patente {patente_limpia}.")
+
+        fecha_inicio = fecha_inicio or datetime.now()
+        validar_suscripcion_nueva(patente_limpia, fecha_inicio, self.__suscripciones)
+
+        suscripcion = Suscripcion(patente_limpia, fecha_inicio, self.__tarifa_mensual)
+        pago = Pago(
+            patente=patente_limpia,
+            monto=self.__tarifa_mensual,
+            modalidad="mensual",
+            fecha_registro=fecha_inicio,
+            concepto="Contratación suscripción mensual (30 días)"
+        )
+
+        self.__suscripciones.append(suscripcion)
+        self.__pagos.append(pago)
+        return suscripcion, pago
+
+    def tiene_suscripcion_vigente(self, patente: str, fecha_referencia: datetime) -> bool:
+        patente_limpia = patente.strip().upper()
+        return any(
+            sub.patente == patente_limpia and sub.esta_vigente(fecha_referencia)
+            for sub in self.__suscripciones
+        )
+
+    def registrar_ingreso(
+        self,
+        patente: str,
+        modalidad_elegida: str | None = None,
+        fecha_ingreso: datetime | None = None
+    ) -> Estadia:
+        if not patente or not patente.strip():
+            raise ValueError("Debe ingresar una patente válida.")
+        patente_limpia = patente.strip().upper()
+
+        if patente_limpia not in self.__vehiculos:
+            raise ValueError(f"No existe un vehículo registrado con la patente {patente_limpia}.")
+
+        validar_ingreso_permitido(patente_limpia, self.__estadias)
+
+        fecha_ingreso = fecha_ingreso or datetime.now()
+
+        # Si tiene suscripción vigente al ingresar, se aplica automáticamente la mensual
+        if self.tiene_suscripcion_vigente(patente_limpia, fecha_ingreso):
+            modalidad = CobroMensual(self.__tarifa_mensual)
+        else:
+            if modalidad_elegida == "por_minuto":
+                modalidad = CobroPorMinuto(self.__tarifa_minuto)
+            elif modalidad_elegida == "diaria":
+                modalidad = CobroDiario(self.__tarifa_diaria)
+            elif modalidad_elegida == "mensual":
+                raise ValueError(
+                    f"El vehículo {patente_limpia} no posee una suscripción mensual vigente. "
+                    "Seleccione modalidad 'por_minuto' o 'diaria'."
+                )
+            else:
+                raise ValueError("Debe seleccionar una modalidad válida: 'por_minuto' o 'diaria'.")
+
+        estadia = Estadia(patente_limpia, modalidad, fecha_ingreso)
+        self.__estadias.append(estadia)
+        return estadia
+
+    def registrar_salida(self, patente: str, fecha_salida: datetime | None = None) -> dict:
+        if not patente or not patente.strip():
+            raise ValueError("Debe ingresar una patente válida.")
+        patente_limpia = patente.strip().upper()
+
+        estadia_activa = next(
+            (e for e in self.__estadias if e.patente == patente_limpia and e.activa),
+            None
+        )
+        if estadia_activa is None:
+            raise ValueError(f"El vehículo con patente {patente_limpia} no tiene una estadía activa.")
+
+        fecha_salida = fecha_salida or datetime.now()
+        monto = estadia_activa.finalizar_estadia(fecha_salida)
+
+        pago_creado = None
+        if estadia_activa.modalidad.genera_pago_al_salir():
+            pago_creado = Pago(
+                patente=patente_limpia,
+                monto=monto,
+                modalidad=estadia_activa.modalidad.nombre,
+                fecha_registro=fecha_salida,
+                concepto=f"Cobro estadía ({estadia_activa.modalidad.nombre})"
+            )
+            self.__pagos.append(pago_creado)
+
+        return {
+            "estadia": estadia_activa,
+            "duracion": estadia_activa.duracion,
+            "monto": monto,
+            "modalidad": estadia_activa.modalidad.nombre,
+            "pago": pago_creado
+        }
+
+def validar_ingreso_permitido(patente: str, estadias_activas: list[Estadia]):
     patente_limpia = patente.strip().upper()
-    
     for estadia in estadias_activas:
         if estadia.patente == patente_limpia and estadia.activa:
             raise ValueError(f"El vehículo con patente {patente_limpia} ya tiene una estadía activa.")
 
 
-# --- CREACIÓN FUNCIÓN validar_suscripcion_nueva ---
-
-def validar_suscripcion_nueva(patente, fecha_inicio: datetime, suscripciones_existentes: list[Suscripcion]):
+def validar_suscripcion_nueva(patente: str, fecha_inicio: datetime, suscripciones_existentes: list[Suscripcion]):
     patente_limpia = patente.strip().upper()
     fecha_fin_nueva = fecha_inicio + timedelta(days=30)
-    
     for sub in suscripciones_existentes:
         if sub.patente == patente_limpia:
             if not (fecha_fin_nueva <= sub.fecha_inicio or fecha_inicio >= sub.fecha_fin):
