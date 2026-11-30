@@ -27,6 +27,9 @@ class InterfazEstacionamiento:
         self.root.minsize(820, 560)
         self.root.resizable(True, True)
 
+        self._configurar_estilos()
+        self._construir_interfaz()
+
         self._configurar_estilos()  
         self._construir_interfaz()
 
@@ -54,6 +57,7 @@ class InterfazEstacionamiento:
         self._crear_tab_ingresos()
         self._crear_tab_salidas()
         self._crear_tab_suscripciones()
+
         if self.repositorio is not None:
             self._crear_tab_vehiculos_presentes()
             self._crear_tab_historial()
