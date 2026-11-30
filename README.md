@@ -4,14 +4,36 @@
 vehículos de un estacionamiento, calcular sus cobros y consultar los ingresos obtenidos. La empresa
 ofrece tres modalidades de pago: por minuto, diaria y mensual."
 
-## Instrucciones de ejecución e instalación:
-
-Aún no hay programa así que aún no hay instrucciones :b 
-
 ## Integrantes y usuarios de GitHub:
 
 - Camila Mardones | CMardones06
 - Catalina Ojeda | c-ojeda
+
+## Instrucciones de ejecución e instalación:
+
+### Ejecución desde Visual Studio Code :
+
+1- **Clonar el repositorio:** Desde la terminal de Visual Studio Code ejecutar el siguiente comando
+
+- git clone https://github.com/CMardones06/proyecto-programacion_II.git
+
+2- **Instalar las dependencias** colocando este comando en la terminal de Visual Studio Code:
+
+- pip install -r requirements.txt
+
+3- **Ejecutar el programa** desde la terminal:
+
+- python interfaz_grafica/interfaz.py
+
+3.5- Para ejecutar el programa por interfaz se debe ir a la carpeta "interfaz_grafica", luego hacer click en el archivo "interfaz.py" y cercano a la esquina superior derecha de la pantalla, haces click en la flecha y se debería abrir la pestaña con el programa.
+
+4- **Ejecución de test** (opcional):
+
+- python prueba_integracion.py
+- python prueba_consultas.py
+- python prueba_funcional.py
+- python prueba_salida.py
+- python prueba_repository.py
 
 ## Distribución de tareas:
 
