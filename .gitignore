@@ -1,0 +1,7 @@
+
+# Base de datos SQLite
+*.db
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
