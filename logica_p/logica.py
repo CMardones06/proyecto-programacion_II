@@ -231,12 +231,19 @@ class Estadia:
 class Pago:
     MODALIDADES_VALIDAS = ("por_minuto", "diaria", "mensual")
 
-    def __init__(self, patente: str, monto: int, modalidad: str, fecha_registro: datetime, concepto: str):
+    def __init__(
+        self,
+        patente: str,
+        monto: int,
+        modalidad: str,
+        fecha_registro: datetime,
+        motivo: str | None = None
+    ):
         self.patente = patente
         self.monto = monto
         self.modalidad = modalidad
         self.__fecha_registro = fecha_registro
-        self.concepto = concepto
+        self.motivo = motivo
 
     @property
     def patente(self) -> str:
@@ -273,14 +280,15 @@ class Pago:
         return self.__fecha_registro
 
     @property
-    def concepto(self) -> str:
-        return self.__concepto
+    def motivo(self) -> str | None:
+        return self.__motivo
 
-    @concepto.setter
-    def concepto(self, valor: str):
-        if not valor or not valor.strip():
-            raise ValueError("El concepto del pago no puede estar vacío.")
-        self.__concepto = valor.strip()
+    @motivo.setter
+    def motivo(self, valor: str | None):
+        if valor is None or not valor.strip():
+            self.__motivo = None
+        else:
+            self.__motivo = valor.strip()
 
 class GestorEstacionamiento:
     def __init__(self, tarifa_minuto: int = 30, tarifa_diaria: int = 12000, tarifa_mensual: int = 85000):
@@ -360,12 +368,7 @@ class GestorEstacionamiento:
             for sub in self.__suscripciones
         )
 
-    def registrar_ingreso(
-        self,
-        patente: str,
-        modalidad_elegida: str | None = None,
-        fecha_ingreso: datetime | None = None
-    ) -> Estadia:
+    def registrar_ingreso(self, patente: str, modalidad_elegida: str | None = None, fecha_ingreso: datetime | None = None) -> Estadia:
         if not patente or not patente.strip():
             raise ValueError("Debe ingresar una patente válida.")
         patente_limpia = patente.strip().upper()
@@ -404,8 +407,7 @@ class GestorEstacionamiento:
 
         estadia_activa = next(
             (e for e in self.__estadias if e.patente == patente_limpia and e.activa),
-            None
-        )
+            None)
         if estadia_activa is None:
             raise ValueError(f"El vehículo con patente {patente_limpia} no tiene una estadía activa.")
 
