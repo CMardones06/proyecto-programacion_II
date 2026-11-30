@@ -46,10 +46,9 @@ ofrece tres modalidades de pago: por minuto, diaria y mensual."
 | Pruebas | Comprueba el ingreso y la salida, que 1 min 10 s se cobre como 2 minutos, que 24 h se cobren como 1 día y 24 h 1 min como 2 días. Verifica también el rechazo de un segundo ingreso activo, de las suscripciones superpuestas y de una salida anterior al ingreso. | Comprueba que los datos sobrevivan a un reinicio, que los filtros funcionen, que el pago mensual aparezca una sola vez en la recaudación y que un fallo al guardar un pago revierta toda la operación. | 
 
 ### Tareas hechas en conjunto:
-
 - Crear el repositorio compartido, verificar el acceso del docente y acordar las tarifas, la estructura de módulos y los nombres y parámetros de las operaciones que unen Tkinter, negocio y persistencia.
 - Pruebas y comprobación del código, documentación y el programa.
-  
+
 ## Programa:
 
 ### Valores de tarifas:
@@ -58,16 +57,27 @@ ofrece tres modalidades de pago: por minuto, diaria y mensual."
 - **Tarifa diaria:** $12000
 - **Tarifa mensual:** $85000
 
-### Ejemplos de uso: | FALTA TERMINAR
+### Ejemplos de uso
 
-1. **Registro del vehículo:** Desde la pestaña "Vehículos" se ingresa la patente, nombre del responsable y contacto, para completar el proceso hacer click en el botón "Registrar Vehículo".
-   
-2. **Ingreso al estacionamiento:** Desde la pestaña "Ingresos" se escribe la patente que se quiere ingresar (la cual debe estar anteriormente ingresada), se elige la modalidad(si no posee suscripción vigente), opcionalmente se le ingresa la hora de ingreso en formato DD:MM:AAAA-SS:MM:HH (en caso de no ingresarse se coloca automáticamente la hora actual) y confirmar la entrada haciendo click en el botón "Registrar ingreso".
+1. **Registro del vehículo:** Desde la pestaña "Vehículos", ingresar la patente, el nombre del responsable y el contacto. Luego, hacer clic en "Registrar vehículo".
 
-3. **Salida y cobro:**: Al retirarse, desde la pestaña "Salidas" se escribe la patente del vehículo al que le quiera registrar la salida y opcionalmente la fecha, con el mismo formato anteriormente dicho y para finalizar el proceso hacer click en el botón "Registrar Salida y Cobrar" para que el programa calcule cuánto se debe cobrar, si es suscriptor no se le agregan cargos.
+2. **Ingreso al estacionamiento:** Desde "Ingresos", ingresar una patente previamente registrada y seleccionar la modalidad de cobro si el vehículo no posee una suscripción vigente. La fecha de ingreso es opcional; si no se especifica, se utiliza la hora actual.
 
- - **Ingresar suscripción:** Para ingresar una suscripción debe hacer click en la pestaña "Suscripciones", ingresar la patente del vehiculo al que quiera agregarle suscripción, opcionalmente escribir la fecha de inicio de la suscripción y para completar el proceso hacer click en el botón "Contratar suscripción".
+3. **Salida y cobro:** Desde "Salidas", ingresar la patente del vehículo y, opcionalmente, la fecha de salida. Luego, hacer clic en "Registrar Salida y Cobrar". El sistema calcula el monto correspondiente. Si la estadía está cubierta por una suscripción vigente al momento del ingreso, no se agrega un cobro adicional.
 
-5. **Consulta de recaudación:** NO SABO
+4. **Contratar una suscripción:** Desde "Suscripciones", ingresar la patente del vehículo y, opcionalmente, la fecha de inicio. Luego, hacer clic en "Contratar suscripción".
 
+5. **Consultas y recaudación:** Desde "Vehículos presentes" e "Historial" se pueden consultar los vehículos y las estadías. En "Pagos y recaudación" se pueden filtrar los pagos por patente, modalidad y fecha, y consultar los montos recaudados.
 
+### Pruebas
+
+Para ejecutar las pruebas principales desde la carpeta raíz:
+
+```bash
+python prueba_funcional.py
+python prueba_consultas.py
+python prueba_repository.py
+python prueba_integracion.py
+python prueba_salida.py
+python prueba_rollback_transacciones.py
+```
