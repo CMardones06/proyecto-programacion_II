@@ -14,8 +14,18 @@ from persistencia.repository import EstacionamientoRepository
 
 class InterfazEstacionamiento:
 
+    def __init__(self, root: tk.Tk, gestor: GestorEstacionamiento):
+        self.root = root
+        self.gestor = gestor
+
+        self.root.title("Sistema de Gestión de Estacionamiento")
+        self.root.geometry("620x460")
+        self.root.resizable(False, False)
+
+        self._configurar_estilos()  
+        self._construir_interfaz()
+
     def _construir_interfaz(self):
-        # Encabezado con tarifas vigentes
         marco_superior = ttk.Frame(self.root, padding=10)
         marco_superior.pack(fill="x")
 
@@ -41,25 +51,14 @@ class InterfazEstacionamiento:
         self._crear_tab_salidas()
         self._crear_tab_suscripciones()
 
-    def __init__(self, root: tk.Tk, gestor: GestorEstacionamiento):
-        self.root = root
-        self.gestor = gestor
-
-        self.root.title("Sistema de Gestión de Estacionamiento")
-        self.root.geometry("620x460")
-        self.root.resizable(False, False)
-
-        self._configurar_estilos()  # <--- Agrega esta línea
-        self._construir_interfaz()
-
     def _configurar_estilos(self):
-        color_fondo = "#C7A1D6"     # Color principal de fondo
-        color_pestana = "#7B69CC"   # Color de las pestañas inactivas
+        color_fondo = "#C7A1D6"     
+        color_pestana = "#7B69CC"  
 
         self.root.configure(bg="#7537CA")
 
         estilo = ttk.Style()
-        estilo.theme_use("clam")  # Necesario para que ttk respete los colores personalizados
+        estilo.theme_use("clam")  
 
         estilo.configure("TFrame", background="#D7A5E7")
         estilo.configure("TLabel", background="#D7A5E7")
@@ -70,8 +69,8 @@ class InterfazEstacionamiento:
         estilo.map("TNotebook.Tab", background=[("selected", "#D7A5E7")])
         estilo.configure( "TButton", background="#4F2DE2", foreground="#FFFFFF", padding=(10, 6))
         estilo.map("TButton", background=[
-        ("active", "#391DD8"),  # Color al pasar el mouse por encima
-        ("pressed", "#1E40AF")  # Color mientras se hace clic
+        ("active", "#391DD8"),  
+        ("pressed", "#1E40AF")  
     ]
 )
 
