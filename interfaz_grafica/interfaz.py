@@ -11,11 +11,26 @@ from logica_p.logica import GestorEstacionamiento
 import persistencia.models
 from persistencia.database import inicializar_base_datos
 from persistencia.repository import EstacionamientoRepository
+from funciones_de_procesamiento.procesamiento import (
+    calcular_total_recaudado, resumir_recaudacion_por_modalidad
+)
 
 class InterfazEstacionamiento:
 
+    def __init__(self, root: tk.Tk, gestor: GestorEstacionamiento, repositorio=None):
+        self.root = root
+        self.gestor = gestor
+        self.repositorio = repositorio
+
+        self.root.title("Sistema de Gestión de Estacionamiento")
+        self.root.geometry("980x650")
+        self.root.minsize(820, 560)
+        self.root.resizable(True, True)
+
+        self._configurar_estilos()  
+        self._construir_interfaz()
+
     def _construir_interfaz(self):
-        # Encabezado con tarifas vigentes
         marco_superior = ttk.Frame(self.root, padding=10)
         marco_superior.pack(fill="x")
 
@@ -32,7 +47,6 @@ class InterfazEstacionamiento:
         ).replace(",", ".")
         ttk.Label(marco_superior, text=tarifas_texto, foreground="#444444").pack(anchor="w")
 
-        # Contenedor de pestañas (aquí Camila podrá agregar sus pestañas de consultas y reportes)
         self.notebook = ttk.Notebook(self.root)
         self.notebook.pack(fill="both", expand=True, padx=10, pady=(0, 10))
 
@@ -40,26 +54,19 @@ class InterfazEstacionamiento:
         self._crear_tab_ingresos()
         self._crear_tab_salidas()
         self._crear_tab_suscripciones()
-
-    def __init__(self, root: tk.Tk, gestor: GestorEstacionamiento):
-        self.root = root
-        self.gestor = gestor
-
-        self.root.title("Sistema de Gestión de Estacionamiento")
-        self.root.geometry("620x460")
-        self.root.resizable(False, False)
-
-        self._configurar_estilos()  # <--- Agrega esta línea
-        self._construir_interfaz()
+        if self.repositorio is not None:
+            self._crear_tab_vehiculos_presentes()
+            self._crear_tab_historial()
+            self._crear_tab_pagos_recaudacion()
 
     def _configurar_estilos(self):
-        color_fondo = "#C7A1D6"     # Color principal de fondo
-        color_pestana = "#7B69CC"   # Color de las pestañas inactivas
+        color_fondo = "#C7A1D6"     
+        color_pestana = "#7B69CC"  
 
         self.root.configure(bg="#7537CA")
 
         estilo = ttk.Style()
-        estilo.theme_use("clam")  # Necesario para que ttk respete los colores personalizados
+        estilo.theme_use("clam")  
 
         estilo.configure("TFrame", background="#D7A5E7")
         estilo.configure("TLabel", background="#D7A5E7")
@@ -70,8 +77,8 @@ class InterfazEstacionamiento:
         estilo.map("TNotebook.Tab", background=[("selected", "#D7A5E7")])
         estilo.configure( "TButton", background="#4F2DE2", foreground="#FFFFFF", padding=(10, 6))
         estilo.map("TButton", background=[
-        ("active", "#391DD8"),  # Color al pasar el mouse por encima
-        ("pressed", "#1E40AF")  # Color mientras se hace clic
+        ("active", "#391DD8"),  
+        ("pressed", "#1E40AF")  
     ]
 )
 
@@ -84,14 +91,14 @@ class InterfazEstacionamiento:
         if not texto:
             return None
 
-        for formato in ("%d-%m-%Y %S:%M:%H", "%d-%m-%Y %M:%H"):
+        for formato in ("%d-%m-%Y %H:%M:%S", "%d-%m-%Y %H:%M"):
             try:
                 return datetime.strptime(texto, formato)
             except ValueError:
                 continue
 
         raise ValueError(
-            "Formato de fecha inválido. Use 'DD-MM-AAAA MM:HH' o 'DD-MM-AAAA SS:MM:HH' "
+            "Formato de fecha inválido. Use 'DD-MM-AAAA HH:MM' o 'DD-MM-AAAA HH:MM:SS' "
             "(o déjelo vacío para usar la fecha y hora actual)."
         )
 
@@ -184,7 +191,7 @@ class InterfazEstacionamiento:
 
         ttk.Label(
             tab,
-            text="Formato: DD-MM-AAAA SS:MM:HH (vacío = ahora).\n"
+            text="Formato: DD-MM-AAAA HH:MM:SS (vacío = ahora).\n"
                  "Si el vehículo posee suscripción vigente, se aplica modalidad mensual automáticamente.",
             foreground="#4F0052",
             font=("Segoe UI", 8)
@@ -207,7 +214,7 @@ class InterfazEstacionamiento:
             messagebox.showinfo(
                 "Ingreso registrado",
                 f"Patente: {estadia.patente}\n"
-                f"Hora de ingreso: {estadia.fecha_ingreso.strftime('%d-%m-%Y %S:%M:%H')}\n"
+                f"Hora de ingreso: {estadia.fecha_ingreso.strftime('%d-%m-%Y %H:%M:%S')}\n"
                 f"Modalidad asignada: {estadia.modalidad.nombre}"
             )
             self.entry_ing_patente.delete(0, tk.END)
@@ -237,7 +244,7 @@ class InterfazEstacionamiento:
 
         ttk.Label(
             tab,
-            text="Formato: DD-MM-AAAA SS:MM:HH (vacío = ahora).",
+            text="Formato: DD-MM-AAAA HH:MM:SS (vacío = ahora).",
             foreground="#4F0052",
             font=("Segoe UI", 8)
         ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(2, 12))
@@ -248,7 +255,6 @@ class InterfazEstacionamiento:
             command=self._accion_registrar_salida
         ).grid(row=4, column=0, columnspan=2, sticky="w", pady=6)
 
-        # Panel para mostrar el resumen del último cobro en pantalla
         marco_resumen = ttk.LabelFrame(tab, text="Resultado de la última salida", padding=12)
         marco_resumen.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(18, 0))
 
@@ -316,7 +322,7 @@ class InterfazEstacionamiento:
 
         ttk.Label(
             tab,
-            text=f"Formato: DD-MM-AAAA SS:MM:HH (vacío = ahora).\n"
+            text=f"Formato: DD-MM-AAAA HH:MM:SS (vacío = ahora).\n"
                  f"Valor fijo: {self._formatear_pesos(self.gestor.tarifa_mensual)} por 30 días consecutivos.",
             foreground="#4F0052",
             font=("Segoe UI", 8)
@@ -338,14 +344,196 @@ class InterfazEstacionamiento:
             messagebox.showinfo(
                 "Suscripción contratada",
                 f"Patente: {suscripcion.patente}\n"
-                f"Inicio: {suscripcion.fecha_inicio.strftime('%d-%m-%Y %S:%M:%H')}\n"
-                f"Término (exclusivo): {suscripcion.fecha_fin.strftime('%d-%m-%Y %S:%M:%H')}\n"
+                f"Inicio: {suscripcion.fecha_inicio.strftime('%d-%m-%Y %H:%M:%S')}\n"
+                f"Término (exclusivo): {suscripcion.fecha_fin.strftime('%d-%m-%Y %H:%M:%S')}\n"
                 f"Pago registrado: {self._formatear_pesos(pago.monto)}"
             )
             self.entry_sub_patente.delete(0, tk.END)
             self.entry_sub_fecha.delete(0, tk.END)
         except ValueError as error:
             messagebox.showerror("Error al contratar suscripción", str(error))
+
+
+
+    # ==========================================
+    # PESTAÑAS DE CONSULTAS Y REPORTES (CAMILA)
+    # ==========================================
+
+    def _crear_tabla(self, parent, columnas, encabezados, alturas=12):
+        contenedor = ttk.Frame(parent)
+        contenedor.pack(fill="both", expand=True, pady=8)
+        tabla = ttk.Treeview(contenedor, columns=columnas, show="headings", height=alturas)
+        barra_y = ttk.Scrollbar(contenedor, orient="vertical", command=tabla.yview)
+        barra_x = ttk.Scrollbar(contenedor, orient="horizontal", command=tabla.xview)
+        tabla.configure(yscrollcommand=barra_y.set, xscrollcommand=barra_x.set)
+        tabla.grid(row=0, column=0, sticky="nsew")
+        barra_y.grid(row=0, column=1, sticky="ns")
+        barra_x.grid(row=1, column=0, sticky="ew")
+        contenedor.rowconfigure(0, weight=1)
+        contenedor.columnconfigure(0, weight=1)
+        for columna, encabezado in zip(columnas, encabezados):
+            tabla.heading(columna, text=encabezado)
+            tabla.column(columna, width=130, minwidth=90, anchor="center")
+        return tabla
+
+    def _limpiar_tabla(self, tabla):
+        for item in tabla.get_children():
+            tabla.delete(item)
+
+    def _fecha_filtro(self, texto, es_fin=False):
+        texto = texto.strip()
+        if not texto:
+            return None
+        try:
+            fecha = datetime.strptime(texto, "%d-%m-%Y")
+            if es_fin:
+                return fecha.replace(hour=23, minute=59, second=59)
+            return fecha
+        except ValueError:
+            return self._parsear_fecha_opcional(texto)
+
+    def _crear_tab_vehiculos_presentes(self):
+        tab = ttk.Frame(self.notebook, padding=12)
+        self.notebook.add(tab, text="Vehículos presentes")
+        ttk.Label(tab, text="Vehículos que tienen una estadía activa",
+                  font=("Segoe UI", 11, "bold")).pack(anchor="w")
+        ttk.Button(tab, text="Actualizar", command=self._actualizar_vehiculos_presentes).pack(anchor="e")
+        self.tabla_presentes = self._crear_tabla(
+            tab,
+            ("patente", "responsable", "contacto", "ingreso", "modalidad"),
+            ("Patente", "Responsable", "Contacto", "Fecha de ingreso", "Modalidad")
+        )
+        self._actualizar_vehiculos_presentes()
+
+    def _actualizar_vehiculos_presentes(self):
+        try:
+            self._limpiar_tabla(self.tabla_presentes)
+            for estadia in self.repositorio.buscar_estadias_activas():
+                vehiculo = estadia.vehiculo
+                self.tabla_presentes.insert("", "end", values=(
+                    vehiculo.patente, vehiculo.nombre_responsable,
+                    vehiculo.contacto_responsable,
+                    estadia.fecha_ingreso.strftime("%d-%m-%Y %H:%M:%S"),
+                    estadia.modalidad
+                ))
+        except Exception as error:
+            messagebox.showerror("Error de consulta", str(error))
+
+    def _crear_tab_historial(self):
+        tab = ttk.Frame(self.notebook, padding=12)
+        self.notebook.add(tab, text="Historial")
+        filtros = ttk.LabelFrame(tab, text="Filtros de estadías", padding=8)
+        filtros.pack(fill="x")
+        ttk.Label(filtros, text="Patente:").grid(row=0, column=0, padx=4)
+        self.filtro_hist_patente = ttk.Entry(filtros, width=14)
+        self.filtro_hist_patente.grid(row=0, column=1, padx=4)
+        ttk.Label(filtros, text="Modalidad:").grid(row=0, column=2, padx=4)
+        self.filtro_hist_modalidad = ttk.Combobox(
+            filtros, values=["Todas", "por_minuto", "diaria", "mensual"],
+            state="readonly", width=14
+        )
+        self.filtro_hist_modalidad.set("Todas")
+        self.filtro_hist_modalidad.grid(row=0, column=3, padx=4)
+        ttk.Label(filtros, text="Desde:").grid(row=1, column=0, padx=4, pady=5)
+        self.filtro_hist_desde = ttk.Entry(filtros, width=14)
+        self.filtro_hist_desde.grid(row=1, column=1, padx=4, pady=5)
+        ttk.Label(filtros, text="Hasta:").grid(row=1, column=2, padx=4)
+        self.filtro_hist_hasta = ttk.Entry(filtros, width=14)
+        self.filtro_hist_hasta.grid(row=1, column=3, padx=4)
+        ttk.Button(filtros, text="Buscar", command=self._actualizar_historial).grid(row=0, column=4, rowspan=2, padx=8)
+        ttk.Label(tab, text="Fechas: DD-MM-AAAA (o fecha y hora).", foreground="#4F0052").pack(anchor="w")
+        self.tabla_historial = self._crear_tabla(
+            tab, ("patente", "modalidad", "ingreso", "salida", "monto", "estado"),
+            ("Patente", "Modalidad", "Ingreso", "Salida", "Monto", "Estado")
+        )
+        self._actualizar_historial()
+
+    def _actualizar_historial(self):
+        try:
+            desde = self._fecha_filtro(self.filtro_hist_desde.get())
+            hasta = self._fecha_filtro(self.filtro_hist_hasta.get(), es_fin=True)
+            modalidad = self.filtro_hist_modalidad.get()
+            estadias = self.repositorio.buscar_historial_estadias(
+                patente=self.filtro_hist_patente.get().strip() or None,
+                modalidad=None if modalidad == "Todas" else modalidad,
+                fecha_desde=desde, fecha_hasta=hasta
+            )
+            self._limpiar_tabla(self.tabla_historial)
+            for e in estadias:
+                self.tabla_historial.insert("", "end", values=(
+                    e.vehiculo.patente, e.modalidad,
+                    e.fecha_ingreso.strftime("%d-%m-%Y %H:%M:%S"),
+                    e.fecha_salida.strftime("%d-%m-%Y %H:%M:%S") if e.fecha_salida else "—",
+                    self._formatear_pesos(e.monto_pagado or 0),
+                    "Activa" if e.activa else "Finalizada"
+                ))
+        except ValueError as error:
+            messagebox.showerror("Filtro inválido", str(error))
+        except Exception as error:
+            messagebox.showerror("Error de consulta", str(error))
+
+    def _crear_tab_pagos_recaudacion(self):
+        tab = ttk.Frame(self.notebook, padding=12)
+        self.notebook.add(tab, text="Pagos y recaudación")
+        filtros = ttk.LabelFrame(tab, text="Filtros de pagos (por fecha de registro)", padding=8)
+        filtros.pack(fill="x")
+        ttk.Label(filtros, text="Patente:").grid(row=0, column=0, padx=4)
+        self.filtro_pago_patente = ttk.Entry(filtros, width=14)
+        self.filtro_pago_patente.grid(row=0, column=1, padx=4)
+        ttk.Label(filtros, text="Modalidad:").grid(row=0, column=2, padx=4)
+        self.filtro_pago_modalidad = ttk.Combobox(
+            filtros, values=["Todas", "por_minuto", "diaria", "mensual"],
+            state="readonly", width=14
+        )
+        self.filtro_pago_modalidad.set("Todas")
+        self.filtro_pago_modalidad.grid(row=0, column=3, padx=4)
+        ttk.Label(filtros, text="Desde:").grid(row=1, column=0, padx=4, pady=5)
+        self.filtro_pago_desde = ttk.Entry(filtros, width=14)
+        self.filtro_pago_desde.grid(row=1, column=1, padx=4, pady=5)
+        ttk.Label(filtros, text="Hasta:").grid(row=1, column=2, padx=4)
+        self.filtro_pago_hasta = ttk.Entry(filtros, width=14)
+        self.filtro_pago_hasta.grid(row=1, column=3, padx=4)
+        ttk.Button(filtros, text="Buscar", command=self._actualizar_pagos).grid(row=0, column=4, rowspan=2, padx=8)
+        ttk.Label(tab, text="Fechas: DD-MM-AAAA (o fecha y hora).", foreground="#4F0052").pack(anchor="w")
+        self.label_recaudacion = ttk.Label(tab, text="Recaudación: $0", font=("Segoe UI", 11, "bold"))
+        self.label_recaudacion.pack(anchor="w", pady=(8, 0))
+        self.label_modalidades = ttk.Label(tab, text="Por modalidad: sin pagos")
+        self.label_modalidades.pack(anchor="w")
+        self.tabla_pagos = self._crear_tabla(
+            tab, ("fecha", "patente", "modalidad", "monto", "concepto"),
+            ("Fecha de registro", "Patente", "Modalidad", "Monto", "Concepto"), alturas=8
+        )
+        self._actualizar_pagos()
+
+    def _actualizar_pagos(self):
+        try:
+            desde = self._fecha_filtro(self.filtro_pago_desde.get())
+            hasta = self._fecha_filtro(self.filtro_pago_hasta.get(), es_fin=True)
+            modalidad = self.filtro_pago_modalidad.get()
+            pagos = self.repositorio.buscar_pagos(
+                patente=self.filtro_pago_patente.get().strip() or None,
+                modalidad=None if modalidad == "Todas" else modalidad,
+                fecha_desde=desde, fecha_hasta=hasta
+            )
+            self._limpiar_tabla(self.tabla_pagos)
+            for pago in pagos:
+                self.tabla_pagos.insert("", "end", values=(
+                    pago.fecha_registro.strftime("%d-%m-%Y %H:%M:%S"),
+                    pago.vehiculo.patente, pago.modalidad,
+                    self._formatear_pesos(pago.monto), pago.concepto
+                ))
+            total = calcular_total_recaudado(pagos)
+            resumen = resumir_recaudacion_por_modalidad(pagos)
+            detalle = " | ".join(
+                f"{modalidad}: {self._formatear_pesos(monto)}"
+                for modalidad, monto in sorted(resumen.items())
+            ) or "sin pagos"
+            self.label_recaudacion.config(text=f"Recaudación según filtros: {self._formatear_pesos(total)}")
+            self.label_modalidades.config(text=f"Por modalidad: {detalle}")
+        except ValueError as error:
+            messagebox.showerror("Filtro inválido", str(error))
+        except Exception as error:
+            messagebox.showerror("Error de consulta", str(error))
 
 
 
@@ -357,7 +545,7 @@ if __name__ == "__main__":
     try:
         ventana = tk.Tk()
         gestor = GestorEstacionamiento(repositorio=repo)
-        app = InterfazEstacionamiento(ventana, gestor)
+        app = InterfazEstacionamiento(ventana, gestor, repo)
         ventana.mainloop()
 
     finally:

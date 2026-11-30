@@ -66,7 +66,7 @@ class CobroDiario(ModalidadCobro):
         if fecha_salida < fecha_ingreso:
             raise ValueError("La fecha de salida no puede ser anterior a la fecha de ingreso.")
         segundos = (fecha_salida - fecha_ingreso).total_seconds()
-        dias = max(1, math.ceil(segundos / 86400))  # 86400 segundos = 24 horas
+        dias = max(1, math.ceil(segundos / 86400))
         return dias * self.__tarifa_diaria
 
     def genera_pago_al_salir(self) -> bool:
@@ -170,7 +170,7 @@ class Suscripcion:
         self.__tarifa_pago = valor
 
     def esta_vigente(self, fecha_referencia: datetime) -> bool:
-        return self.__fecha_inicio <= fecha_referencia < self.__fecha_fin # Incluye instante de inicio y excluye instante de término
+        return self.__fecha_inicio <= fecha_referencia < self.__fecha_fin
     def restaurar_fecha_fin(self, fecha_fin: datetime):
         if fecha_fin <= self.__fecha_inicio:
             raise ValueError("La fecha de término debe ser posterior al inicio.")
@@ -349,7 +349,6 @@ class GestorEstacionamiento:
             self._cargar_datos()
 
     def _cargar_datos(self):
-        # 1. Recuperar vehículos
         vehiculos_db = self.__repositorio.listar_vehiculos()
 
         for vehiculo_db in vehiculos_db:
@@ -361,7 +360,6 @@ class GestorEstacionamiento:
 
             self.__vehiculos[vehiculo.patente] = vehiculo
 
-        # 2. Recuperar suscripciones
         suscripciones_db = self.__repositorio.buscar_suscripciones()
 
         for suscripcion_db in suscripciones_db:
@@ -377,7 +375,6 @@ class GestorEstacionamiento:
 
             self.__suscripciones.append(suscripcion)
 
-        # 3. Recuperar estadías, activas y finalizadas
         estadias_db = self.__repositorio.buscar_historial_estadias()
 
         for estadia_db in estadias_db:
@@ -408,7 +405,6 @@ class GestorEstacionamiento:
 
             self.__estadias.append(estadia)
 
-        # 4. Recuperar pagos sin crear registros nuevos
         pagos_db = self.__repositorio.buscar_pagos()
 
         for pago_db in pagos_db:
