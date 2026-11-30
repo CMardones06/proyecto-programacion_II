@@ -19,3 +19,12 @@ class Estadia(Base):
     fecha_salida = Column(DateTime, nullable=True)
     monto_pagado = Column(Integer, nullable=True)
     activa = Column(Boolean, default=True, nullable=False)
+    
+class Suscripcion(Base):
+    __tablename__ = "suscripciones"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    vehiculo_id = Column(Integer, ForeignKey("vehiculos.id"), nullable=False)
+    fecha_inicio = Column(DateTime, nullable=False)
+    fecha_fin = Column(DateTime, nullable=False)
+    tarifa_pago = Column(Integer, nullable=False)
