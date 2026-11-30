@@ -1,25 +1,18 @@
 import sys
 from pathlib import Path
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from logica_p.logica import GestorEstacionamiento
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import datetime
-from logica_p.logica import GestorEstacionamiento
 
+from logica_p.logica import GestorEstacionamiento
+import persistencia.models
+from persistencia.database import inicializar_base_datos
+from persistencia.repository import EstacionamientoRepository
 
 class InterfazEstacionamiento:
-    def __init__(self, root: tk.Tk, gestor: GestorEstacionamiento):
-        self.root = root
-        self.gestor = gestor
-
-        self.root.title("Sistema de Gestión de Estacionamiento")
-        self.root.geometry("620x460")
-        self.root.resizable(False, False)
-
-        self._construir_interfaz()
 
     def _construir_interfaz(self):
         # Encabezado con tarifas vigentes
@@ -355,8 +348,17 @@ class InterfazEstacionamiento:
             messagebox.showerror("Error al contratar suscripción", str(error))
 
 
+
 if __name__ == "__main__":
-    ventana = tk.Tk()
-    gestor = GestorEstacionamiento()
-    app = InterfazEstacionamiento(ventana, gestor)
-    ventana.mainloop()
+    inicializar_base_datos()
+
+    repo = EstacionamientoRepository()
+
+    try:
+        ventana = tk.Tk()
+        gestor = GestorEstacionamiento(repositorio=repo)
+        app = InterfazEstacionamiento(ventana, gestor)
+        ventana.mainloop()
+
+    finally:
+        repo.cerrar()
