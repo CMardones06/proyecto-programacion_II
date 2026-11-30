@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Boolean, ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Boolean, ForeignKey, CheckConstraint
 from .database import Base
 
 class Vehiculo(Base):
@@ -28,3 +28,23 @@ class Suscripcion(Base):
     fecha_inicio = Column(DateTime, nullable=False)
     fecha_fin = Column(DateTime, nullable=False)
     tarifa_pago = Column(Integer, nullable=False)
+    
+class Pago(Base):
+    __tablename__ = "pagos"
+    
+    __table_args__ = (
+        CheckConstraint(
+            "(estadia_id IS NOT NULL AND suscripcion_id IS NULL) OR"
+            "(estadia_id IS NULL AND suscripcion_id IS NOT NULL)",
+            name="check_pago_origen"
+        ),
+    )
+    
+    id = Column(Integer, primary_key=True, index=True)
+    vehiculo_id = Column(Integer, ForeignKey("vehiculos.id"), nullable=False)
+    estadia_id = Column(Integer, ForeignKey("estadias.id"), nullable=True)
+    suscripcion_id = Column(Integer, ForeignKey("suscripciones.id"), nullable=True)
+    monto = Column(Integer, nullable=False)
+    modalidad = Column(String(20), nullable=False)
+    fecha_registro = Column(DateTime, nullable=False)
+    concepto = Column(String(100), nullable=False)
