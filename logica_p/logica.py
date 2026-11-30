@@ -237,13 +237,14 @@ class Pago:
         monto: int,
         modalidad: str,
         fecha_registro: datetime,
-        motivo: str | None = None
+        motivo: str | None = None,
+        concepto: str | None = None
     ):
         self.patente = patente
         self.monto = monto
         self.modalidad = modalidad
         self.__fecha_registro = fecha_registro
-        self.motivo = motivo
+        self.motivo = concepto if concepto is not None else motivo
 
     @property
     def patente(self) -> str:
@@ -289,6 +290,14 @@ class Pago:
             self.__motivo = None
         else:
             self.__motivo = valor.strip()
+
+    @property
+    def concepto(self) -> str | None:
+        return self.__motivo
+
+    @concepto.setter
+    def concepto(self, valor: str | None):
+        self.motivo = valor
 
 class GestorEstacionamiento:
     def __init__(self, tarifa_minuto: int = 30, tarifa_diaria: int = 12000, tarifa_mensual: int = 85000):

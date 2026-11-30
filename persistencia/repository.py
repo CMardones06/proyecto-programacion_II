@@ -2,6 +2,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from .database import SessionLocal
 from .models import Vehiculo, Estadia, Suscripcion, Pago
 from datetime import timedelta
+from sqlalchemy import func
 
 class EstacionamientoRepository:
     
@@ -198,3 +199,130 @@ class EstacionamientoRepository:
         except SQLAlchemyError:
             self.session.rollback()
             raise
+    def buscar_vehiculos_presentes(self):
+        return (
+            self.session.query(Vehiculo)
+            .join(Estadia)
+            .filter(Estadia.activa.is_(True))
+            .distinct()
+            .order_by(Vehiculo.patente)
+            .all()
+        )
+
+    def buscar_historial_estadias(
+        self,
+        patente=None,
+        modalidad=None,
+        fecha_desde=None,
+        fecha_hasta=None
+    ):
+        consulta = self.session.query(Estadia).join(Vehiculo)
+
+        if patente:
+            consulta = consulta.filter(
+                Vehiculo.patente == patente.strip().upper()
+            )
+
+        if modalidad:
+            consulta = consulta.filter(
+                Estadia.modalidad == modalidad
+            )
+
+        if fecha_desde:
+            consulta = consulta.filter(
+                Estadia.fecha_ingreso >= fecha_desde
+            )
+
+        if fecha_hasta:
+            consulta = consulta.filter(
+                Estadia.fecha_ingreso <= fecha_hasta
+            )
+
+        return (
+            consulta
+            .order_by(Estadia.fecha_ingreso.desc())
+            .all()
+        )
+
+    def buscar_pagos(
+        self,
+        patente=None,
+        modalidad=None,
+        fecha_desde=None,
+        fecha_hasta=None
+    ):
+        consulta = self.session.query(Pago).join(Vehiculo)
+
+        if patente:
+            consulta = consulta.filter(
+                Vehiculo.patente == patente.strip().upper()
+            )
+
+        if modalidad:
+            consulta = consulta.filter(
+                Pago.modalidad == modalidad
+            )
+
+        if fecha_desde:
+            consulta = consulta.filter(
+                Pago.fecha_registro >= fecha_desde
+            )
+
+        if fecha_hasta:
+            consulta = consulta.filter(
+                Pago.fecha_registro <= fecha_hasta
+            )
+
+        return (
+            consulta
+            .order_by(Pago.fecha_registro.desc())
+            .all()
+        )
+
+    def calcular_recaudacion_total(
+        self,
+        fecha_desde=None,
+        fecha_hasta=None
+    ):
+        consulta = self.session.query(
+            func.coalesce(func.sum(Pago.monto), 0)
+        )
+
+        if fecha_desde:
+            consulta = consulta.filter(
+                Pago.fecha_registro >= fecha_desde
+            )
+
+        if fecha_hasta:
+            consulta = consulta.filter(
+                Pago.fecha_registro <= fecha_hasta
+            )
+
+        return consulta.scalar()
+
+    def calcular_recaudacion_por_modalidad(
+        self,
+        fecha_desde=None,
+        fecha_hasta=None
+    ):
+        consulta = self.session.query(
+            Pago.modalidad,
+            func.sum(Pago.monto)
+        )
+
+        if fecha_desde:
+            consulta = consulta.filter(
+                Pago.fecha_registro >= fecha_desde
+            )
+
+        if fecha_hasta:
+            consulta = consulta.filter(
+                Pago.fecha_registro <= fecha_hasta
+            )
+
+        return (
+            consulta
+            .group_by(Pago.modalidad)
+            .order_by(Pago.modalidad)
+            .all()
+        )
