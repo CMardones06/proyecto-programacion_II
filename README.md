@@ -23,29 +23,29 @@ Aún no hay programa así que aún no hay instrucciones :b
 | Entregables | Prepara el README con tarifas, ejemplo de uso, nombres, usuarios de GitHub y distribución de tareas. Dibuja la jerarquía de cobro en el UML y redacta la sección de POO del informe. Arma en ZIP | Prepara requirements.txt y los datos de ejemplo con fechas predefinidas. Completa las instrucciones de instalación y ejecución, las relaciones del ORM en el UML y las secciones de persistencia y programación funcional del informe. Descomprime y ejecuta el ZIP y el programa siguiendo las instrucciones del README.|
 | Pruebas | Comprueba el ingreso y la salida, que 1 min 10 s se cobre como 2 minutos, que 24 h se cobren como 1 día y 24 h 1 min como 2 días. Verifica también el rechazo de un segundo ingreso activo, de las suscripciones superpuestas y de una salida anterior al ingreso. | Comprueba que los datos sobrevivan a un reinicio, que los filtros funcionen, que el pago mensual aparezca una sola vez en la recaudación y que un fallo al guardar un pago revierta toda la operación. | 
 
-### Tareas en conjunto:
+### Tareas hechas en conjunto:
 
 - Crear el repositorio compartido, verificar el acceso del docente y acordar las tarifas, la estructura de módulos y los nombres y parámetros de las operaciones que unen Tkinter, negocio y persistencia.
-- Durante el desarrollo, hacer commits progresivos desde sus propias cuentas y revisar mutuamente los cambios que conectan sus módulos.
-- Después de la primera integración, ejecutar desde Tkinter un registro, un ingreso y una salida por minuto, y comprobar que el pago aparezca en el reporte.
-- Demostrar que una suscripción vigente cubre una estadía aunque venza antes de la salida, y que un ingreso exactamente a la hora del vencimiento ya no recibe cobertura. Confirmar que la estadía cubierta no genera un segundo pago y que los errores de entrada permiten seguir usando la aplicación.
-- Cerrar el informe y el UML comprobando que coincidan con el código final.
-- Para cada prueba, anotar los datos de entrada, el resultado esperado, el obtenido y la evidencia.
-- Indicar las limitaciones que hayan identificado.
-- Probar desde Tkinter que una estadía iniciada con suscripción vigente quede cubierta aunque venza antes de la salida, y que un ingreso justo al vencer la suscripción ya no tenga cobertura.
-- Comprobar que las entradas inválidas muestren un mensaje y permitan seguir usando la aplicación. Cada persona registra en el informe el resultado esperado, el obtenido y la evidencia de sus pruebas.
-
+- Pruebas y comprobación del código, documentación y el programa.
+  
 ## Programa:
 
 ### Valores de tarifas:
 
-No definidas
+- **Tarifa por minuto:** $30
+- **Tarifa diaria:** $12000
+- **Tarifa mensual:** $85000
 
 ### Ejemplos de uso: | FALTA TERMINAR
 
-1. **Registro del vehículo:** Ingresar la patente, nombre del responsable y contacto.
-2. **Ingreso al estacionamiento:** Seleccionar la patente puesta anteriormente, elegir la modalidad(si no posee suscripción vigente) y confirmar la entrada.
-3. **Salida y cobro:** SUPONIENDO: Al retirarse, seleccionar la patente ocupada anteriormente y AÚN NO HAY INTERFAZ GRÁFICA. El sistema calculará el tiempo transcurrido (ej. 1 minuto y 10 segundos = 2 minutos) y mostrará el total a pagar , registrando el pago automáticamente.
-4. **Consulta de recaudación:** NO SABO
+1. **Registro del vehículo:** Desde la pestaña "Vehículos" se ingresa la patente, nombre del responsable y contacto, para completar el proceso hacer click en el botón "Registrar Vehículo".
+   
+2. **Ingreso al estacionamiento:** Desde la pestaña "Ingresos" se escribe la patente que se quiere ingresar (la cual debe estar anteriormente ingresada), se elige la modalidad(si no posee suscripción vigente), opcionalmente se le ingresa la hora de ingreso en formato DD:MM:AAAA-SS:MM:HH (en caso de no ingresarse se coloca automáticamente la hora actual) y confirmar la entrada haciendo click en el botón "Registrar ingreso".
+
+3. **Salida y cobro:**: Al retirarse, desde la pestaña "Salidas" se escribe la patente del vehículo al que le quiera registrar la salida y opcionalmente la fecha, con el mismo formato anteriormente dicho y para finalizar el proceso hacer click en el botón "Registrar Salida y Cobrar" para que el programa calcule cuánto se debe cobrar, si es suscriptor no se le agregan cargos.
+
+ - **Ingresar suscripción:** Para ingresar una suscripción debe hacer click en la pestaña "Suscripciones", ingresar la patente del vehiculo al que quiera agregarle suscripción, opcionalmente escribir la fecha de inicio de la suscripción y para completar el proceso hacer click en el botón "Contratar suscripción".
+
+5. **Consulta de recaudación:** NO SABO
 
 
