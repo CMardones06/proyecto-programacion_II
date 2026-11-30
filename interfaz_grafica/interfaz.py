@@ -68,13 +68,13 @@ class InterfazEstacionamiento:
         estilo = ttk.Style()
         estilo.theme_use("clam")  # Necesario para que ttk respete los colores personalizados
 
-        estilo.configure("TFrame", background="#D386EC")
-        estilo.configure("TLabel", background="#D386EC")
+        estilo.configure("TFrame", background="#D7A5E7")
+        estilo.configure("TLabel", background="#D7A5E7")
         estilo.configure("TLabelframe", background="#B286EC")
         estilo.configure("TLabelframe.Label", background="#B286EC")
         estilo.configure("TNotebook", background="#B286EC")
         estilo.configure("TNotebook.Tab", background="#A174DB")
-        estilo.map("TNotebook.Tab", background=[("selected", "#D386EC")])
+        estilo.map("TNotebook.Tab", background=[("selected", "#D7A5E7")])
         estilo.configure( "TButton", background="#4F2DE2", foreground="#FFFFFF", padding=(10, 6))
         estilo.map("TButton", background=[
         ("active", "#391DD8"),  # Color al pasar el mouse por encima
