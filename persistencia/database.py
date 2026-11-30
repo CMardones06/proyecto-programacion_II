@@ -15,3 +15,7 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
+
+
+def inicializar_base_datos():
+    Base.metadata.create_all(bind=engine)
