@@ -30,9 +30,6 @@ class InterfazEstacionamiento:
         self._configurar_estilos()
         self._construir_interfaz()
 
-        self._configurar_estilos()  
-        self._construir_interfaz()
-
     def _construir_interfaz(self):
         marco_superior = ttk.Frame(self.root, padding=10)
         marco_superior.pack(fill="x")
@@ -115,6 +112,17 @@ class InterfazEstacionamiento:
     def _formatear_pesos(self, monto: int) -> str:
         return f"${monto:,}".replace(",", ".")
 
+    def _actualizar_consultas(self):
+        """Actualiza las tablas de consulta si ya fueron creadas."""
+        for nombre_metodo in (
+            "_actualizar_vehiculos_presentes",
+            "_actualizar_historial",
+            "_actualizar_pagos",
+        ):
+            metodo = getattr(self, nombre_metodo, None)
+            if callable(metodo):
+                metodo()
+
     # ==========================================
     # PESTAÑA 1: REGISTRAR VEHÍCULO
     # ==========================================
@@ -162,6 +170,8 @@ class InterfazEstacionamiento:
             self.entry_veh_contacto.delete(0, tk.END)
         except ValueError as error:
             messagebox.showerror("Error al registrar vehículo", str(error))
+        except Exception as error:
+            messagebox.showerror("Error inesperado", f"No se pudo registrar el vehículo.\n{error}")
 
     # ==========================================
     # PESTAÑA 2: REGISTRAR INGRESO
@@ -215,6 +225,7 @@ class InterfazEstacionamiento:
                 modalidad_elegida=self.combo_ing_modalidad.get(),
                 fecha_ingreso=fecha_ingreso
             )
+            self._actualizar_consultas()
             messagebox.showinfo(
                 "Ingreso registrado",
                 f"Patente: {estadia.patente}\n"
@@ -225,6 +236,8 @@ class InterfazEstacionamiento:
             self.entry_ing_fecha.delete(0, tk.END)
         except ValueError as error:
             messagebox.showerror("Error al registrar ingreso", str(error))
+        except Exception as error:
+            messagebox.showerror("Error inesperado", f"No se pudo registrar el ingreso.\n{error}")
 
     # ==========================================
     # PESTAÑA 3: REGISTRAR SALIDA
@@ -297,12 +310,15 @@ class InterfazEstacionamiento:
             )
 
             self.label_resumen_salida.config(text=resumen)
+            self._actualizar_consultas()
             messagebox.showinfo("Salida registrada", resumen)
 
             self.entry_sal_patente.delete(0, tk.END)
             self.entry_sal_fecha.delete(0, tk.END)
         except ValueError as error:
             messagebox.showerror("Error al registrar salida", str(error))
+        except Exception as error:
+            messagebox.showerror("Error inesperado", f"No se pudo registrar la salida.\n{error}")
 
     # ==========================================
     # PESTAÑA 4: CONTRATAR SUSCRIPCIÓN MENSUAL
@@ -345,6 +361,7 @@ class InterfazEstacionamiento:
                 patente=self.entry_sub_patente.get(),
                 fecha_inicio=fecha_inicio
             )
+            self._actualizar_consultas()
             messagebox.showinfo(
                 "Suscripción contratada",
                 f"Patente: {suscripcion.patente}\n"
@@ -356,6 +373,8 @@ class InterfazEstacionamiento:
             self.entry_sub_fecha.delete(0, tk.END)
         except ValueError as error:
             messagebox.showerror("Error al contratar suscripción", str(error))
+        except Exception as error:
+            messagebox.showerror("Error inesperado", f"No se pudo contratar la suscripción.\n{error}")
 
 
 
